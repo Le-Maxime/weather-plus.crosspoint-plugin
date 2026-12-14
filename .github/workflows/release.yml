@@ -35,7 +35,7 @@ jobs:
 
       - name: Package plugin zip
         run: |
-          cd weather.crosspoint-plugin
+          cd weather-plus.crosspoint-plugin
           zip -r ../weather-plus.crosspoint-plugin.zip .
 
       - name: Publish GitHub Release

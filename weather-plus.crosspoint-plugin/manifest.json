@@ -1,5 +1,5 @@
 {
-  "name": "weather",
+  "name": "weather-plus",
   "title": "Weather+ (RU)",
   "mount": "settings",
   "description": "Показывает текущую погоду (статус, ощущается, ветер, давление, влажность) и прогноз на три дня на экране сна CrossPoint.",

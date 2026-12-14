@@ -16,7 +16,7 @@
 
 ## Установка
 
-Установите **Weather+ (RU)** через [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub), либо скачайте архив из [Releases](https://github.com/Le-Maxime/weather-plus.crosspoint-plugin/releases) и скопируйте файлы из `weather.crosspoint-plugin/` в `/.crosspoint/plugins/weather/` на microSD-карте читалки.
+Установите **Weather+ (RU)** через [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub), либо скачайте архив из [Releases](https://github.com/Le-Maxime/weather-plus.crosspoint-plugin/releases) и скопируйте файлы из `weather-plus.crosspoint-plugin/` в `/.crosspoint/plugins/weather-plus/` на microSD-карте читалки.
 
 ## Настройка
 
@@ -56,7 +56,7 @@ npx wrangler login
 npm run deploy
 ```
 
-После деплоя укажите адрес вашего воркера (с `/weather.bmp` в конце) в `worker_url` в `weather.crosspoint-plugin/config.json` (или в `plugin.js`).
+После деплоя укажите адрес вашего воркера (с `/weather.bmp` в конце) в `worker_url` в `weather-plus.crosspoint-plugin/config.json` (или в `plugin.js`).
 
 ## Приватность
 
