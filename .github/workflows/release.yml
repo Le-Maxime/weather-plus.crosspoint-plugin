@@ -1,0 +1,47 @@
+name: Release plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.0)'
+        required: true
+        default: 'v0.2.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test and release plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Run worker tests
+        working-directory: worker
+        run: |
+          npm ci
+          npm test -- --run
+
+      - name: Package plugin zip
+        run: |
+          cd weather.crosspoint-plugin
+          zip -r ../weather-plus.crosspoint-plugin.zip .
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          files: weather-plus.crosspoint-plugin.zip
+          generate_release_notes: true
