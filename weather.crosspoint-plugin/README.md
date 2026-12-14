@@ -1,18 +1,18 @@
-# Weather
+# Weather+ (RU)
 
-Show current, local weather conditions and a three-day forecast on CrossPoint's sleep screen.
+Русскоязычный плагин погоды для экрана сна CrossPoint (форк [johnny353535/weather.crosspoint-plugin](https://github.com/johnny353535/weather.crosspoint-plugin)).
 
-New in v0.2.0: Vertical layout!
+## Возможности
 
-## Set up
+- Текущая температура, «ощущается как», статус погоды, ветер с направлением, давление (мм рт. ст.), влажность и длительность светового дня
+- Почасовой прогноз на 4 часа вперёд с короткими подписями
+- Прогноз на 3 дня
+- Горизонтальный и вертикальный режимы экрана
 
-In the CrossPoint web interface, open the Weather settings, search for a city,
-select it, and save. Choose the display layout, time format, and temperature
-unit, then put the reader to sleep to download the updated sleep image.
+## Настройка
 
-Note: Make sure the reader is set up to show a sleep image and that any existing sleep image is backed up.
+Откройте веб-интерфейс CrossPoint → **Плагины → Weather+ (RU)**, найдите и выберите ваш город, укажите ориентацию, формат времени (`24ч`/`12ч`) и единицы (`°C`/`°F`), затем нажмите **Сохранить**. При следующем переходе читалки в сон экран сна обновится автоматически.
 
-## Attribution
+## Источник данных
 
-Weather data is provided by Open-Meteo (https://open-meteo.com/) and its weather-model providers under
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Данные о погоде и поиске городов предоставляет [Open-Meteo](https://open-meteo.com/) по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

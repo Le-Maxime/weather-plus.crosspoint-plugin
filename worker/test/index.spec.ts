@@ -102,7 +102,7 @@ describe('weather worker', () => {
 		expect(clearBmp).not.toEqual(rainyBmp);
 	});
 
-	it('uses the default Berlin coordinates and Celsius when no options are supplied', async () => {
+	it('uses the default Moscow coordinates and Celsius when no options are supplied', async () => {
 		const fetchMock = mockForecastFetch();
 		const response = await worker.fetch(new IncomingRequest('https://example.com/weather.bmp'), env, createExecutionContext());
 
@@ -111,8 +111,8 @@ describe('weather worker', () => {
 		const weatherUrl = new URL(fetchMock.mock.calls[0][0]);
 		expect(weatherUrl.origin).toBe('https://api.open-meteo.com');
 		expect(weatherUrl.pathname).toBe('/v1/forecast');
-		expect(weatherUrl.searchParams.get('latitude')).toBe('52.52');
-		expect(weatherUrl.searchParams.get('longitude')).toBe('13.405');
+		expect(weatherUrl.searchParams.get('latitude')).toBe('55.7558');
+		expect(weatherUrl.searchParams.get('longitude')).toBe('37.6173');
 		expect(weatherUrl.searchParams.get('temperature_unit')).toBe('celsius');
 		expect(weatherUrl.searchParams.get('timezone')).toBe('auto');
 		expect(weatherUrl.searchParams.get('forecast_days')).toBe('4');

@@ -23,7 +23,7 @@ import umbrella from 'lucide-static/icons/umbrella.svg';
 const WIDTH = 480;
 const HEIGHT = 800;
 const ROW_BYTES = WIDTH / 8;
-const DEFAULT_LOCATION = { latitude: 52.52, longitude: 13.405, name: 'Berlin' };
+const DEFAULT_LOCATION = { latitude: 55.7558, longitude: 37.6173, name: 'Москва' };
 const HOURLY_FORECAST_COUNT = 4;
 
 type LayoutName = 'horizontal' | 'vertical';
@@ -80,6 +80,11 @@ type RecordValue = Record<string, unknown>;
 interface WeatherData {
 	current: {
 		temperature: number;
+		apparentTemperature?: number;
+		relativeHumidity?: number;
+		surfacePressure?: number;
+		windSpeed?: number;
+		windDirection?: number;
 		weatherCode: number;
 		isDay: boolean;
 		time: string;
@@ -115,6 +120,10 @@ function isRecord(value: unknown): value is RecordValue {
 function getRecord(value: unknown, name: string): RecordValue {
 	if (!isRecord(value)) throw new Error(`Open-Meteo response is missing ${name}`);
 	return value;
+}
+
+function getOptionalNumber(value: unknown): number | undefined {
+	return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
 function getNumber(value: unknown, name: string): number {
@@ -153,6 +162,11 @@ function parseWeatherResponse(value: unknown): WeatherData {
 	return {
 		current: {
 			temperature: getNumber(current.temperature_2m, 'current.temperature_2m'),
+			apparentTemperature: getOptionalNumber(current.apparent_temperature),
+			relativeHumidity: getOptionalNumber(current.relative_humidity_2m),
+			surfacePressure: getOptionalNumber(current.surface_pressure),
+			windSpeed: getOptionalNumber(current.wind_speed_10m),
+			windDirection: getOptionalNumber(current.wind_direction_10m),
 			weatherCode: getNumber(current.weather_code, 'current.weather_code'),
 			isDay: getBoolean(current.is_day, 'current.is_day'),
 			time: typeof current.time === 'string' ? current.time : '',
@@ -181,7 +195,11 @@ async function fetchWeather(latitude: number, longitude: number, temperatureUnit
 	const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
 	weatherUrl.searchParams.set('latitude', String(latitude));
 	weatherUrl.searchParams.set('longitude', String(longitude));
-	weatherUrl.searchParams.set('current', 'temperature_2m,weather_code,is_day');
+	weatherUrl.searchParams.set(
+		'current',
+		'temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,weather_code,is_day',
+	);
+	weatherUrl.searchParams.set('wind_speed_unit', 'ms');
 	weatherUrl.searchParams.set('hourly', 'temperature_2m,precipitation_probability,weather_code,is_day');
 	weatherUrl.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset');
 	weatherUrl.searchParams.set('timezone', 'auto');
@@ -196,6 +214,67 @@ async function fetchWeather(latitude: number, longitude: number, temperatureUnit
 
 function formatTemperature(value: number): string {
 	return `${Math.round(value)}°`;
+}
+
+function describeWeatherCodeRu(code: number): string {
+	switch (code) {
+		case 0:
+			return 'Ясно';
+		case 1:
+			return 'Малооблачно';
+		case 2:
+			return 'Перем. облачность';
+		case 3:
+			return 'Пасмурно';
+		case 45:
+		case 48:
+			return 'Туман';
+		case 51:
+		case 53:
+		case 55:
+		case 56:
+		case 57:
+			return 'Морось';
+		case 61:
+		case 63:
+		case 65:
+		case 66:
+		case 67:
+		case 80:
+		case 81:
+		case 82:
+			return 'Дождь';
+		case 71:
+		case 73:
+		case 75:
+		case 77:
+		case 85:
+		case 86:
+			return 'Снег';
+		case 95:
+		case 96:
+		case 99:
+			return 'Гроза';
+		default:
+			return 'Облачно';
+	}
+}
+
+function formatWindDirectionRu(degrees: number): string {
+	const dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'];
+	const normalized = ((degrees % 360) + 360) % 360;
+	return dirs[Math.round(normalized / 45) % 8];
+}
+
+function formatDaylightDuration(sunriseIso: string, sunsetIso: string): string {
+	const m1 = /T(\d{2}):(\d{2})/.exec(sunriseIso);
+	const m2 = /T(\d{2}):(\d{2})/.exec(sunsetIso);
+	if (!m1 || !m2) return '';
+	let mins = Number(m2[1]) * 60 + Number(m2[2]) - (Number(m1[1]) * 60 + Number(m1[2]));
+	if (mins < 0) mins += 24 * 60;
+	const h = Math.floor(mins / 60);
+	const m = mins % 60;
+	return `День ${h}ч ${String(m).padStart(2, '0')}м`;
 }
 
 type TimeFormat = 'auto' | '12h' | '24h';
@@ -228,20 +307,26 @@ function formatHour(value: string, timeFormat: TimeFormat, countryCode: string, 
 	return compactTime.replace(/\s+([ap]m)$/i, (_match, period: string) => ` ${period.toLowerCase()}`);
 }
 
+function capitalizeFirst(value: string): string {
+	return value ? value[0].toUpperCase() + value.slice(1) : value;
+}
+
 function formatDate(value: string, layout: LayoutName): string {
-	return new Intl.DateTimeFormat('en-US', {
+	const formatted = new Intl.DateTimeFormat('ru-RU', {
 		day: 'numeric',
 		month: layout === 'horizontal' ? 'long' : 'short',
 		timeZone: 'UTC',
 		weekday: layout === 'horizontal' ? 'long' : 'short',
 	}).format(new Date(`${value}T12:00:00Z`));
+	return capitalizeFirst(formatted);
 }
 
 function formatWeekday(value: string): string {
-	return new Intl.DateTimeFormat('en-US', {
+	const formatted = new Intl.DateTimeFormat('ru-RU', {
 		timeZone: 'UTC',
 		weekday: 'short',
 	}).format(new Date(`${value}T12:00:00Z`));
+	return capitalizeFirst(formatted);
 }
 
 function findCurrentHourIndex(currentTime: string, hourlyTimes: string[]): number {
@@ -401,19 +486,57 @@ function renderSvg(weather: WeatherData, locationName: string, timeFormat: TimeF
 		isDay: true,
 	}));
 
+	const conditionText = describeWeatherCodeRu(weather.current.weatherCode);
+	const feelsText =
+		weather.current.apparentTemperature !== undefined
+			? `Ощущ. ${formatTemperature(weather.current.apparentTemperature)}`
+			: '';
+	const windText =
+		weather.current.windSpeed !== undefined
+			? weather.current.windDirection !== undefined
+				? `${Math.round(weather.current.windSpeed)} м/с ${formatWindDirectionRu(weather.current.windDirection)}`
+				: `${Math.round(weather.current.windSpeed)} м/с`
+			: '';
+	const pressureText =
+		weather.current.surfacePressure !== undefined
+			? `${Math.round(weather.current.surfacePressure * 0.750062)} мм`
+			: '';
+	const humidityText =
+		weather.current.relativeHumidity !== undefined
+			? `${Math.round(weather.current.relativeHumidity)}%`
+			: '';
+
 	const textReplacements: Array<[string, string, number?, string?]> = [
 		['text-date', formatDate(weather.daily.time[0], layoutName)],
 		['text-city', locationName, layout.cityAnchorX, 'end'],
 		['hour-now', formatHour(weather.current.time, timeFormat, countryCode)],
 		['text-hour-now', formatTemperature(weather.current.temperature)],
-		['text-high-low', `H: ${formatTemperature(weather.daily.maximumTemperature[0])} L: ${formatTemperature(weather.daily.minimumTemperature[0])}`],
+		['text-high-low', `Макс: ${formatTemperature(weather.daily.maximumTemperature[0])}  Мин: ${formatTemperature(weather.daily.minimumTemperature[0])}`],
 		['chance-of-rain', `${Math.round(weather.hourly.precipitationProbability[currentHourIndex])}%`, layout.rainCenterX],
 		['sunrise-time', formatHour(weather.daily.sunrise[0], timeFormat, countryCode), layout.sunriseCenterX],
 		['sunset-time', formatHour(weather.daily.sunset[0], timeFormat, countryCode), layout.sunsetCenterX],
 	];
+	if (layoutName === 'horizontal') {
+		const extraParts = [conditionText, feelsText, windText, pressureText, humidityText].filter(Boolean);
+		textReplacements.push(['text-extra', extraParts.join(' • ')]);
+	} else {
+		const daylightText = formatDaylightDuration(weather.daily.sunrise[0], weather.daily.sunset[0]);
+		textReplacements.push(['text-condition', conditionText, 448, 'end']);
+		textReplacements.push(['text-feels', feelsText, 448, 'end']);
+		textReplacements.push(['text-wind-press', windText ? `Ветер ${windText}` : '', 448, 'end']);
+		textReplacements.push(['text-pressure', pressureText ? `Давл. ${pressureText}` : '', 448, 'end']);
+		textReplacements.push(['text-humidity', humidityText ? `Влажн. ${humidityText}` : '', 448, 'end']);
+		textReplacements.push(['text-daylight', daylightText, 448, 'end']);
+	}
 	for (let index = 0; index < hourly.length; index++) {
 		textReplacements.push([`hour-${index + 1}`, hourly[index].time, layout.hourlyColumnCenters[index]]);
 		textReplacements.push([`temperature-hour-${index + 1}`, hourly[index].temperature, layout.hourlyColumnCenters[index]]);
+		if (layoutName === 'vertical') {
+			const shortDesc = describeWeatherCodeRu(hourly[index].weatherCode)
+				.replace('Перем. облачность', 'Облачно')
+				.replace('Малооблачно', 'Малообл.');
+			textReplacements.push([`desc-hour-${index + 1}`, shortDesc, layout.hourlyColumnCenters[index]]);
+		}
 	}
 	for (let index = 0; index < daily.length; index++) {
 		textReplacements.push([`day-forecast-${index + 1}`, daily[index].day]);

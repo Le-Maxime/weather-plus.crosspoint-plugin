@@ -1,6 +1,6 @@
 {
-  "title": "Weather",
-  "description": "Show current, local weather conditions and a three-day forecast on CrossPoint's sleep screen.",
+  "title": "Weather+ (RU)",
+  "description": "Показывает текущую погоду и прогноз на три дня на экране сна CrossPoint.",
   "config": {
     "file": "config.json"
   },

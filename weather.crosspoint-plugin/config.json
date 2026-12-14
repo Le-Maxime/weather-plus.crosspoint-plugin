@@ -1,10 +1,10 @@
 {
-  "worker_url": "https://crosspointer-weather-plugin.johnny353535.workers.dev/weather.bmp",
-  "latitude": "52.52",
-  "longitude": "13.405",
-  "city": "Berlin",
+  "worker_url": "https://crosspointer-weather-plugin-ru.le-maxime.workers.dev/weather.bmp",
+  "latitude": "49.9808",
+  "longitude": "36.2527",
+  "city": "%D0%A5%D0%B0%D1%80%D1%8C%D0%BA%D0%BE%D0%B2",
   "unit": "celsius",
-  "time_format": "auto",
-  "layout": "horizontal",
-  "country_code": "DE"
+  "time_format": "24h",
+  "layout": "vertical",
+  "country_code": "UA"
 }

@@ -1,8 +1,8 @@
 {
   "name": "weather",
-  "title": "Weather",
+  "title": "Weather+ (RU)",
   "mount": "settings",
-  "description": "Show current, local weather conditions and a three-day forecast on CrossPoint's sleep screen.",
+  "description": "Показывает текущую погоду (статус, ощущается, ветер, давление, влажность) и прогноз на три дня на экране сна CrossPoint.",
   "version": "0.2.0",
   "files": [
     "manifest.json",

@@ -4,7 +4,7 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "crosspointer-weather-plugin",
+	"name": "crosspointer-weather-plugin-ru",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-10-19",
 	"cache": {

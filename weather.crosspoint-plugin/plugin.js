@@ -1,51 +1,51 @@
 CrossPoint.registerPlugin(async (container, api) => {
 	const configPath = api.dir + '/config.json';
-	const defaultWorkerUrl = 'https://crosspointer-weather-plugin.johnny353535.workers.dev/weather.bmp';
+	const defaultWorkerUrl = 'https://crosspointer-weather-plugin-ru.le-maxime.workers.dev/weather.bmp';
 	container.innerHTML = `
-		<h2>Weather location</h2>
-		<p id="weather-location-status">Loading saved location…</p>
+		<h2>Местоположение погоды</h2>
+		<p id="weather-location-status">Загрузка сохранённого города…</p>
 		<div class="setting-row">
-			<span class="setting-name">Search city</span>
-			<span class="setting-control"><input id="weather-location-query" type="search" placeholder="e.g. Copenhagen"></span>
+			<span class="setting-name">Поиск города</span>
+			<span class="setting-control"><input id="weather-location-query" type="search" placeholder="например, Москва"></span>
 		</div>
 		<div class="setting-row">
-			<span class="setting-name">Results</span>
-			<span class="setting-control"><select id="weather-location-results" disabled><option value="">Search for a city first</option></select></span>
+			<span class="setting-name">Результаты</span>
+			<span class="setting-control"><select id="weather-location-results" disabled><option value="">Сначала найдите город</option></select></span>
 		</div>
 		<div class="setting-row">
-			<button class="btn-small" id="weather-location-search" type="button">Search</button>
-			<button class="btn-small btn-add" id="weather-location-save" type="button" disabled>Save location</button>
+			<button class="btn-small" id="weather-location-search" type="button">Найти</button>
+			<button class="btn-small btn-add" id="weather-location-save" type="button" disabled>Сохранить город</button>
 		</div>
-		<p>Choose a result, then save it. The reader uses the saved location the next time it downloads the sleep screen.</p>
+		<p>Выберите город из списка и сохраните. Читалка применит его при следующем обновлении экрана сна.</p>
 		<div class="setting-row">
-			<span class="setting-name">Layout</span>
+			<span class="setting-name">Ориентация</span>
 			<span class="setting-control">
 				<select id="weather-layout" disabled>
-					<option value="horizontal">Horizontal</option>
-					<option value="vertical">Vertical</option>
+					<option value="horizontal">Горизонтальная</option>
+					<option value="vertical">Вертикальная</option>
 				</select>
 			</span>
 		</div>
 		<div class="setting-row">
-			<span class="setting-name">Time format</span>
+			<span class="setting-name">Формат времени</span>
 			<span class="setting-control">
 				<select id="weather-time-format" disabled>
-					<option value="auto">Automatic (based on location)</option>
-					<option value="12h">12-hour</option>
-					<option value="24h">24-hour</option>
+					<option value="auto">Авто (по стране)</option>
+					<option value="12h">12-часовой</option>
+					<option value="24h">24-часовой</option>
 				</select>
 			</span>
 		</div>
 		<div class="setting-row">
-			<span class="setting-name">Temperature</span>
+			<span class="setting-name">Температура</span>
 			<span class="setting-control">
 				<select id="weather-temperature-unit" disabled>
-					<option value="celsius">Celsius (°C)</option>
-					<option value="fahrenheit">Fahrenheit (°F)</option>
+					<option value="celsius">Цельсий (°C)</option>
+					<option value="fahrenheit">Фаренгейт (°F)</option>
 				</select>
 			</span>
 		</div>
-		<p>Weather data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> and its weather-model providers. Adapted for this sleep screen. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+		<p>Данные о погоде: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Лицензия <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
 	`;
 
 	const status = container.querySelector('#weather-location-status');
@@ -84,7 +84,7 @@ CrossPoint.registerPlugin(async (container, api) => {
 	searchButton.addEventListener('click', async () => {
 		const searchTerm = query.value.trim();
 		if (searchTerm.length < 2) {
-			setStatus('Enter at least two characters to search.');
+			setStatus('Введите хотя бы две буквы для поиска.');
 			return;
 		}
 
@@ -92,29 +92,29 @@ CrossPoint.registerPlugin(async (container, api) => {
 		saveButton.disabled = true;
 		selectedPlace = null;
 		results.disabled = true;
-		results.replaceChildren(new Option('Searching…', ''));
-		setStatus('Searching Open-Meteo cities…');
+		results.replaceChildren(new Option('Поиск…', ''));
+		setStatus('Ищем города в Open-Meteo…');
 
 		try {
 			const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
 			url.searchParams.set('name', searchTerm);
 			url.searchParams.set('count', '10');
-			url.searchParams.set('language', 'en');
+			url.searchParams.set('language', 'ru');
 			url.searchParams.set('format', 'json');
 			const response = await api.relay('GET', url.toString(), { Accept: 'application/json' }, '');
 			if (response.status < 200 || response.status >= 300) {
-				throw new Error('City search returned HTTP ' + response.status);
+				throw new Error('HTTP ' + response.status);
 			}
 			const data = JSON.parse(response.body || '{}');
 			const places = Array.isArray(data.results) ? data.results : [];
 			results.replaceChildren();
 			if (!places.length) {
-				results.add(new Option('No cities found', ''));
-				setStatus('No matching cities found. Try another spelling.');
+				results.add(new Option('Ничего не найдено', ''));
+				setStatus('Города не найдены. Попробуйте другое написание.');
 				return;
 			}
 
-			results.add(new Option('Select a city…', ''));
+			results.add(new Option('Выберите город…', ''));
 			for (const place of places) {
 				if (!Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) continue;
 				const details = [place.admin1, place.country].filter(Boolean).join(', ');
@@ -124,10 +124,10 @@ CrossPoint.registerPlugin(async (container, api) => {
 			}
 			results.disabled = false;
 			results._weatherPlaces = places;
-			setStatus('Select the matching city from the results.');
+			setStatus('Выберите подходящий город из списка.');
 		} catch (error) {
-			results.replaceChildren(new Option('Search failed', ''));
-			setStatus('Could not search for cities: ' + error.message);
+			results.replaceChildren(new Option('Ошибка поиска', ''));
+			setStatus('Не удалось выполнить поиск: ' + error.message);
 		} finally {
 			searchButton.disabled = false;
 		}
@@ -146,7 +146,7 @@ CrossPoint.registerPlugin(async (container, api) => {
 	saveButton.addEventListener('click', async () => {
 		if (!selectedPlace) return;
 		saveButton.disabled = true;
-		setStatus('Saving location…');
+		setStatus('Сохранение города…');
 		try {
 			const config = {
 				...savedConfig,
@@ -155,13 +155,13 @@ CrossPoint.registerPlugin(async (container, api) => {
 				longitude: String(selectedPlace.longitude),
 				// Event URL templates do not escape query delimiters, so store the label URI-encoded.
 				city: encodeURIComponent(selectedPlace.name),
-				country_code: selectedPlace.country_code || savedConfig.country_code || 'GB',
+				country_code: selectedPlace.country_code || savedConfig.country_code || 'RU',
 			};
 			await api.writeFile(configPath, btoa(JSON.stringify(config)));
 			savedConfig = config;
-			setStatus('Saved ' + selectedPlace.name + '. It will appear after the next sleep-screen download.');
+			setStatus('Сохранено: ' + selectedPlace.name + '. Обновится при следующем уходе в сон.');
 		} catch (error) {
-			setStatus('Could not save the location: ' + error.message);
+			setStatus('Не удалось сохранить город: ' + error.message);
 			saveButton.disabled = false;
 		}
 	});
@@ -169,20 +169,20 @@ CrossPoint.registerPlugin(async (container, api) => {
 	temperatureUnit.addEventListener('change', async () => {
 		const previousUnit = savedConfig.unit === 'fahrenheit' ? 'fahrenheit' : 'celsius';
 		const config = {
-			latitude: String(savedConfig.latitude ?? 52.52),
-			longitude: String(savedConfig.longitude ?? 13.405),
-			city: savedConfig.city || 'Berlin',
+			latitude: String(savedConfig.latitude ?? 55.7558),
+			longitude: String(savedConfig.longitude ?? 37.6173),
+			city: savedConfig.city || encodeURIComponent('Москва'),
 			...savedConfig,
 			unit: temperatureUnit.value,
 		};
 		try {
 			await api.writeFile(configPath, btoa(JSON.stringify(config)));
 			savedConfig = config;
-			const locationName = decodeLocation(savedConfig.city || 'Berlin');
-			setStatus('Temperature unit saved for ' + locationName + '. It will appear after the next sleep-screen download.');
+			const locationName = decodeLocation(savedConfig.city || 'Москва');
+			setStatus('Единицы температуры сохранены для: ' + locationName + '. Обновится при следующем уходе в сон.');
 		} catch (error) {
 			temperatureUnit.value = previousUnit;
-			setStatus('Could not save the temperature unit: ' + error.message);
+			setStatus('Не удалось сохранить единицы температуры: ' + error.message);
 		}
 	});
 
@@ -195,10 +195,10 @@ CrossPoint.registerPlugin(async (container, api) => {
 		try {
 			await api.writeFile(configPath, btoa(JSON.stringify(config)));
 			savedConfig = config;
-			setStatus('Time format saved. It will appear after the next sleep-screen download.');
+			setStatus('Формат времени сохранён. Обновится при следующем уходе в сон.');
 		} catch (error) {
 			timeFormat.value = previousFormat;
-			setStatus('Could not save the time format: ' + error.message);
+			setStatus('Не удалось сохранить формат времени: ' + error.message);
 		}
 	});
 
@@ -211,10 +211,10 @@ CrossPoint.registerPlugin(async (container, api) => {
 		try {
 			await api.writeFile(configPath, btoa(JSON.stringify(config)));
 			savedConfig = config;
-			setStatus('Layout saved. It will appear after the next sleep-screen download.');
+			setStatus('Ориентация сохранена. Обновится при следующем уходе в сон.');
 		} catch (error) {
 			layout.value = previousLayout;
-			setStatus('Could not save the layout: ' + error.message);
+			setStatus('Не удалось сохранить ориентацию: ' + error.message);
 		}
 	});
 
@@ -252,10 +252,10 @@ CrossPoint.registerPlugin(async (container, api) => {
 	layout.value = savedConfig.layout;
 	layout.disabled = false;
 	if (configMigrationFailed) {
-		setStatus('Could not update config.json on the SD card. Your saved settings may not be used until the config is updated.');
+		setStatus('Не удалось обновить config.json на SD-карте. Настройки могут не примениться.');
 	} else if (saved && Number.isFinite(Number(saved.latitude)) && Number.isFinite(Number(saved.longitude))) {
-		setStatus('Current location: ' + decodeLocation(savedConfig.city || 'Berlin') + '. Search below to change it.');
+		setStatus('Текущий город: ' + decodeLocation(savedConfig.city || 'Москва') + '. Ниже можно выбрать другой.');
 	} else {
-		setStatus('Using Berlin until you choose another location.');
+		setStatus('Пока используется Москва — выберите свой город ниже.');
 	}
 });

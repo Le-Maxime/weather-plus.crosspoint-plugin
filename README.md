@@ -1,42 +1,46 @@
-# Weather for CrossPoint
+# Weather+ (RU) для CrossPoint
 
-Show current, local weather conditions and a three-day forecast on CrossPoint's sleep screen.
+Русскоязычный плагин погоды для экрана сна **CrossPoint Reader** (Xteink X4 / X4 Pro и др.), основанный на [johnny353535/weather.crosspoint-plugin](https://github.com/johnny353535/weather.crosspoint-plugin).
 
-New in v0.2.0: Vertical layout!
+## Что изменено и добавлено
 
-![Weather for CrossPoint running on an Xteink X4](./cover.jpg)
+- Полный перевод интерфейса настроек, дней недели, месяцев и подписей на русский язык (плюс поиск городов Open-Meteo на русском).
+- Расширенная информация о текущей погоде:
+  - текстовый статус (`Ясно`, `Малооблачно`, `Облачно`, `Пасмурно`, `Туман`, `Морось`, `Дождь`, `Снег`, `Гроза`);
+  - «Ощущается как»;
+  - скорость и направление ветра (`м/с`, румбы на русском);
+  - атмосферное давление в `мм рт. ст.` и влажность в `%`;
+  - длительность светового дня (`День Xч YYм`).
+- Короткие подписи погоды под почасовыми колонками в вертикальном макете.
+- Адаптирована вёрстка под кириллицу и отрицательные двузначные температуры.
 
-## Installation
+## Установка
 
-Install the plugin from [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub), or manually
-copy the files listed in
-[`weather.crosspoint-plugin/manifest.json`](weather.crosspoint-plugin/manifest.json)
-into `/plugins/weather/` on the reader's SD card.
+Установите **Weather+ (RU)** через [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub), либо скачайте архив из [Releases](https://github.com/Le-Maxime/weather-plus.crosspoint-plugin/releases) и скопируйте файлы из `weather.crosspoint-plugin/` в `/.crosspoint/plugins/weather/` на microSD-карте читалки.
 
-## Set up
+## Настройка
 
-In the CrossPoint web interface, open the Weather settings, search for a city,
-select it, and save. Choose the display layout, time format, and temperature
-unit, then put the reader to sleep to download the updated sleep image.
+1. Откройте веб-интерфейс CrossPoint и перейдите в настройки плагина **Weather+ (RU)**.
+2. Найдите и выберите ваш город в поиске.
+3. Выберите ориентацию (**Вертикальная** / **Горизонтальная**), формат времени (`24ч` / `12ч` / `Авто`) и единицы температуры (`°C` / `°F`), затем нажмите **Сохранить**.
+4. Переведите читалку в режим сна — устройство автоматически загрузит обновлённый экран сна `/sleep.bmp`.
 
-**Note:** Make sure the reader is set up to show a sleep image and that any existing sleep image is backed up.
+> [!NOTE]
+> Убедитесь, что в настройках CrossPoint включён экран сна по изображению (`sleep.bmp`), а при необходимости сделайте резервную копию своей старой картинки сна.
 
-## Examples
+## Примеры
 
-Horizontal layout
+Вертикальный макет (`480×800`):
 
-![Horizontal layout](./example-horizontal.png)
+![Вертикальный макет](./example-vertical.png)
 
-Vertical layout
+Горизонтальный макет (`800×480`):
 
-![Vertical layout](./example-vertical.png)
+![Горизонтальный макет](./example-horizontal.png)
 
-## Worker (optional)
+## Свой Cloudflare Worker (опционально)
 
-The plugin uses a hosted Worker by default. It requests forecasts from
-Open-Meteo and generates the sleep-screen BMP based on a template svg file.
-
-To run your own Worker, from the repository root:
+По умолчанию плагин использует размещённый Cloudflare Worker. При желании вы можете развернуть собственный экземпляр:
 
 ```sh
 cd worker
@@ -44,7 +48,7 @@ npm ci
 npm run dev
 ```
 
-Deploy it to your Cloudflare account in a separate terminal:
+Деплой в ваш аккаунт Cloudflare:
 
 ```sh
 cd worker
@@ -52,21 +56,14 @@ npx wrangler login
 npm run deploy
 ```
 
-After deployment, change `worker_url` in the plugin's `config.json` on the SD
-card to your Worker endpoint ending in `/weather.bmp`. Keep the full path; the
-plugin appends the location and display settings to it.
+После деплоя укажите адрес вашего воркера (с `/weather.bmp` в конце) в `worker_url` в `weather.crosspoint-plugin/config.json` (или в `plugin.js`).
 
-## Privacy
+## Приватность
 
-The plugin's backend does not record your location or add it to logs, and it does not keep records of requests.
-Cloudflare may temporarily cache the generated image for up to one hour.
-Open-Meteo may include search text or coordinates in its troubleshooting logs for up to
-90 days; see its [privacy terms](https://open-meteo.com/en/terms).
+Бэкенд плагина не логирует вашу геолокацию и не сохраняет историю запросов. Cloudflare может кэшировать сгенерированную картинку до 1 часа (`Cloudflare-CDN-Cache-Control: public, max-age=3600`). Open-Meteo может временно сохранять поисковые запросы/координаты в технических логах (подробнее в [условиях Open-Meteo](https://open-meteo.com/en/terms)).
 
-## Attribution
+## Источники и лицензии
 
-Weather data is provided by [Open-Meteo](https://open-meteo.com/) and its
-weather-model providers under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The bundled Inter font is under the SIL Open Font License (see
-[`worker/src/Inter-LICENSE.txt`](worker/src/Inter-LICENSE.txt)); Lucide icons
-are under the ISC license.
+- Погода и геокодинг: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Шрифт `Inter` (`worker/src/InterVariable.ttf`): SIL Open Font License ([`worker/src/Inter-LICENSE.txt`](worker/src/Inter-LICENSE.txt)).
+- Иконки `Lucide`: лицензия ISC.
